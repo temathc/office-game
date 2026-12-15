@@ -15,7 +15,7 @@ const dayActions = [
   ["home", "Уйти домой"],
 ];
 
-export function createOfficeDayUI({ root, actors, onStart, onAction, storyTitle }) {
+export function createOfficeDayUI({ root, actors, onStart, onAction }) {
   const document = root.ownerDocument;
   const playable = Object.keys(actors).filter((id) => id !== "klara");
   const meters = new Map();
@@ -86,7 +86,7 @@ export function createOfficeDayUI({ root, actors, onStart, onAction, storyTitle 
   }
 
   function chooseHero() {
-    const title = heading(storyTitle || "Выбери героя на день");
+    const title = heading("Выбери героя на день");
     const choices = element("div", "day-heroes");
     for (const id of playable) {
       const actor = actors[id];
@@ -97,14 +97,10 @@ export function createOfficeDayUI({ root, actors, onStart, onAction, storyTitle 
       const context = portrait.getContext("2d");
       if (context) drawActor(context, actor, 38, 108, { scale: 3.2 });
       button.append(portrait, element("strong", "", actor.name));
-      button.addEventListener("click", () => {
-        if (storyTitle) onStart(id, playable.filter((other) => other !== id));
-        else chooseColleagues(id);
-      });
+      button.addEventListener("click", () => chooseColleagues(id));
       choices.append(button);
     }
-    if (storyTitle) showSetup(title, element("p", "day-note", "Выбери, за кого играть."), choices);
-    else showSetup(title, choices);
+    showSetup(title, choices);
   }
 
   function showDay(heroId) {

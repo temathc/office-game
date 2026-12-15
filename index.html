@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151b">
-  <title>Офис · сюжеты</title>
+  <title>Офис</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="office-day.css?v=4">
   <link rel="stylesheet" href="office-conversation.css?v=3">
-  <link rel="stylesheet" href="office-story.css?v=3">
-  <link rel="stylesheet" href="office-music.css?v=1">
+  <link rel="stylesheet" href="office-music.css?v=2">
   <link rel="stylesheet" href="office-activities.css?v=2">
   <link rel="stylesheet" href="office-poker.css?v=1">
   <link rel="stylesheet" href="office-race.css?v=1">
-  <script type="module" src="game.js?v=43"></script>
+  <script type="module" src="game.js?v=44"></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,7 +21,6 @@
     <nav aria-label="Управление игрой">
       <a id="new-game" class="control mode-link" href="?mode=day" aria-label="Новая игра" aria-describedby="day-modes">Новая игра<small id="day-modes">Покер · Гонки · Подлянки</small></a>
       <a id="free-mode" class="control mode-link" href="?mode=free" hidden>Свободный режим</a>
-      <a id="window-story" class="control mode-link" href="?mode=day&amp;story=window">Война за окно</a>
       <button id="mute" class="control" type="button" aria-pressed="false">Звук включён</button>
       <button id="auto" class="control auto-control" type="button" aria-pressed="false">Авто-режим</button>
       <button id="cleaning" class="control" type="button">Уборка</button>
@@ -34,7 +32,6 @@
     <aside id="day-sidebar" hidden>
       <div id="day-ui" hidden></div>
       <section id="conversation-panel" hidden></section>
-      <section id="office-story" hidden></section>
     </aside>
     <div id="stage" class="stage">
       <img id="office-art" src="assets/office-pixel.png?v=5" width="1536" height="1024" alt="" hidden>
@@ -49,7 +46,6 @@
       <button id="food-target" class="target food-target" type="button" hidden></button>
       <button id="nap-target" class="target nap-target" type="button" hidden></button>
       <button id="speaker-target" class="target speaker-target" type="button" hidden></button>
-      <span id="story-waypoint" class="story-waypoint" hidden aria-hidden="true"></span>
       <div id="names" class="names" aria-hidden="true"></div>
       <span id="speech" class="speech" hidden></span>
       <span id="yura-speech" class="speech" hidden></span>

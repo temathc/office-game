@@ -13,14 +13,12 @@ import { createCleaningVisit } from "./cleaning-visit.js";
 import { createMedicVisit } from "./office-medics.js";
 import { paintTeaCup, teaDuration, teaPourDuration } from "./tea-art.js";
 import { dayFood, dayWater, paintDayMeal, paintDayToilet, paintDayWater } from "./office-day-art.js";
-import { createOfficeDayUI } from "./office-day-ui.js?v=7";
+import { createOfficeDayUI } from "./office-day-ui.js?v=8";
 import { createConversationPanel } from "./office-conversation.js?v=8";
 import { findTalkPoint } from "./office-talk-route.js";
 import { busySofaReplies, createLineCycle, napReplies } from "./office-dialogue-lines.js?v=5";
 import { dialogueAudioFile } from "./office-dialogue-audio.js?v=5";
 import { binOpening, deskSmokeTiming, paintDeskStick, paintDeskVapor, stickEffectDuration } from "./desk-smoking.js?v=2";
-import { createOfficeStoryUI } from "./office-story-ui.js?v=3";
-import { createWindowStory } from "./story-window.js?v=2";
 import { paintSpeakerLight, speakerTarget } from "./office-speaker.js?v=2";
 import { createOfficeMusic } from "./office-music.js";
 
@@ -59,8 +57,7 @@ const lines = {
 const dialogueVoiceVersions = { roman: 3, oleg: 3, andrey: 3, artem: 2, yura: 2, pasha: 3, sasha: 2 };
 const targets = { ...originalTargets, ...extraTargets };
 const params = new URLSearchParams(location.search);
-const storyMode = params.get("story") === "window";
-const dayMode = storyMode || params.get("mode") === "day";
+const dayMode = params.get("mode") === "day";
 const dayDoor = targets.andrey;
 const dayAnnexPath = targets.sasha.outsidePath.slice(0, -1);
 const toiletPath = [...dayAnnexPath, project(2, 66.1)];
@@ -86,12 +83,6 @@ const teaStation = {
   shape: [project(shelfFront, shelfStart, 18), project(shelfFront, shelfEnd, 18),
     project(shelfFront, shelfEnd, 11), project(shelfFront, shelfStart, 11)],
 };
-const storyPoints = new Map([
-  ["window", targets.yarik.approach],
-  ["fan", targets.pasha.approach],
-  ["table", dayFood.approach],
-]);
-const storyDiningSeat = { ...dayFood, exit: dayFood.approach };
 const stage = document.querySelector("#stage");
 const artwork = document.querySelector("#office-art");
 const boothArtwork = document.querySelector("#booth-art");
@@ -105,7 +96,6 @@ const waterTarget = document.querySelector("#water-target");
 const foodTarget = document.querySelector("#food-target");
 const napTarget = document.querySelector("#nap-target");
 const speakerButton = document.querySelector("#speaker-target");
-const storyWaypoint = storyMode ? document.querySelector("#story-waypoint") : null;
 const quipBubble = document.querySelector("#day-quip");
 const bubbles = {
   roman: document.querySelector("#speech"),
@@ -156,7 +146,7 @@ for (let x = 6; x <= 62; x += 5) {
   }
 }
 function createNameTag(id) {
-  const clickable = dayMode && !storyMode && id !== "klara";
+  const clickable = dayMode && id !== "klara";
   const tag = document.createElement(clickable ? "button" : "span");
   tag.className = "name-tag";
   tag.textContent = actors[id].name;
@@ -200,25 +190,12 @@ let conversation;
 let pendingTalk;
 let quip;
 let talkHitAreas = [];
-let story;
-let storyEnded = false;
-let storyDisplayAt = 0;
-let storyWorld;
-let storyIntervention = 0;
-let pendingStoryChoice;
 document.querySelector("#day-sidebar").hidden = !dayMode;
-const dayRoot = dayMode ? document.querySelector("#day-ui") : null;
 const dayUI = dayMode ? createOfficeDayUI({
-  root: dayRoot,
+  root: document.querySelector("#day-ui"),
   actors,
   onStart: startDay,
   onAction: chooseDayAction,
-  storyTitle: storyMode ? "Война за окно" : undefined,
-}) : null;
-const storyUI = storyMode ? createOfficeStoryUI({
-  root: document.querySelector("#office-story"),
-  onChoose: chooseStoryAction,
-  onCancel: cancelStoryAction,
 }) : null;
 const conversationPanel = dayMode ? createConversationPanel({
   root: document.querySelector("#conversation-panel"),
@@ -231,7 +208,7 @@ let pausedAt = null;
 let pauseTotal = 0;
 const gameNow = () => (pausedAt ?? performance.now()) - pauseTotal;
 const sceneBusy = () => ["announce","shots"].includes(windowIncident?.phase);
-const activities = dayMode && !storyMode ? createActivities({
+const activities = dayMode ? createActivities({
   people, needs, smokers:deskSmokers, now:gameNow, hero:() => selected,
   roster:() => [...people,...arrivals.map(a => a.worker)],
   walkTo, endConversation, sound:playEffect, sync:syncControls,
@@ -291,7 +268,7 @@ function enableAudio() {
   for (const [id, { file }] of Object.entries(lines)) {
     if (!recordings.has(id)) recordings.set(id, decodeRecording(file));
   }
-  if (dayMode && !storyMode && !windowShotsRecording) {
+  if (dayMode && !windowShotsRecording) {
     windowShotsRecording = decodeRecording(windowShotsFile).then((buffer) => {
       if (!buffer) windowShotsRecording = undefined;
       return buffer;
@@ -415,7 +392,7 @@ function usesAnnex(worker) {
 }
 
 function canControlHero() {
-  return !!selected && !activities?.locked() && !storyEnded && selected.action?.type !== "injured" && !inWindowReaction(selected) &&
+  return !!selected && !activities?.locked() && selected.action?.type !== "injured" && !inWindowReaction(selected) &&
     (mode === "manual" || mode === "day");
 }
 
@@ -451,7 +428,7 @@ function syncControls() {
   setLabel(speakerButton, music.playing ? "Выключить музыку" : "Включить музыку");
   if (dayMode) {
     stage.hidden = hud.hidden = !playingDay;
-    cleaningButton.hidden = !playingDay || !!storyMode;
+    cleaningButton.hidden = !playingDay;
     dayUI.setActions(manual && !tripLocked &&
       (!isOnLanding(selected) || selected.action.type === "smoke"));
     activities?.update(manual && !tripLocked && (!isOnLanding(selected) || selected.action?.type === "smoke"));
@@ -465,7 +442,7 @@ function syncControls() {
   const injured = selected?.action?.type === "injured";
   const reacting = inWindowReaction(selected);
   heroName.textContent = manual || injured || reacting ? actors[selected.id].name : "";
-  waterTarget.hidden = foodTarget.hidden = !manual || !playingDay || !!storyMode || tripLocked || isOnLanding(selected);
+  waterTarget.hidden = foodTarget.hidden = !manual || !playingDay || tripLocked || isOnLanding(selected);
   napTarget.hidden = foodTarget.hidden || selected.id === "oleg";
   if (!manual || tripLocked) {
     target.hidden = deskTarget.hidden = windowTarget.hidden = teaTarget.hidden = indoors.hidden = true;
@@ -475,14 +452,7 @@ function syncControls() {
       : mode === "auto" ? "Герои ходят по офису и сами выполняют свои действия"
       : reacting ? (windowIncident.phase === "announce" ? "Юра говорит" : "Юра стреляет")
       : injured ? "Андрею помогают врачи"
-      : storyEnded ? "Сюжет завершён"
       : "Выбери героя, чтобы им управлять";
-    return;
-  }
-  if (storyMode) {
-    target.hidden = windowTarget.hidden = teaTarget.hidden = indoors.hidden = true;
-    deskTarget.hidden = selected.seated || selected.action?.type === "sit";
-    hint.textContent = "Клик по полу задаёт маршрут. Сюжетные действия находятся в панели.";
     return;
   }
   const outside = selected.action?.type === "smoke";
@@ -532,15 +502,6 @@ function startDay(heroId, colleagueIds) {
   const now = gameNow();
   people.push(workers[heroId]);
   mode = "day";
-  if (storyMode) {
-    people.push(...coworkers.map((id) => workers[id]));
-    story = createWindowStory({ heroId });
-    dayRoot.hidden = true;
-    enableAudio();
-    selectHero(workers[heroId]);
-    renderStory(now);
-    return;
-  }
   for (const [index, id] of coworkers.entries()) {
     const path = navigation.findPath(dayDoor.approach, workplaces[id].exit);
     if (!path) continue;
@@ -574,7 +535,7 @@ function walkPrefix(worker) {
   const door = targets[worker.id];
   if (type === "smoke") return [...door.outsidePath.slice(0, -1).reverse(), door.threshold, door.approach];
   if (type === "gaming") return [targets.artem.exit];
-  return navigation.isWalkable(worker.position) ? [] : [worker.storySeat?.exit ?? workplaces[worker.id].exit];
+  return navigation.isWalkable(worker.position) ? [] : [workplaces[worker.id].exit];
 }
 
 function walkTo(worker, point, arrival) {
@@ -598,7 +559,6 @@ function walkTo(worker, point, arrival) {
     return false;
   }
   if (windowIncident?.phase === "offer" && worker === windowIncident.andrey) cancelWindowReaction();
-  if (worker === selected && pendingStoryChoice && arrival !== "story-choice") clearStoryChoice();
   if (worker === selected && arrival !== "talk") endConversation();
   worker.path = [...prefix, ...path];
   worker.seated = false;
@@ -610,93 +570,8 @@ function walkTo(worker, point, arrival) {
   return true;
 }
 
-function storyApproach(targetId) {
-  if (!targetId.startsWith("desk:")) return storyPoints.get(targetId);
-  const colleague = workers[targetId.slice(5)];
-  if (!colleague) return null;
-  const from = walkPrefix(selected).at(-1) ?? selected.position;
-  const seat = colleague.storySeat ?? workplaces[colleague.id];
-  return findTalkPoint(navigation, from, colleague.position, seat.exit);
-}
-
-function chooseStoryAction(id) {
-  if (!story || storyEnded || pendingStoryChoice) return;
-  const choice = story.view().choices.find((item) => item.id === id);
-  if (!choice) return;
-  storyUI.setNotice("");
-  if (choice.target) {
-    const point = storyApproach(choice.target);
-    if (!point || !walkTo(selected, point, "story-choice")) {
-      storyUI.setNotice("Сюда сейчас не пройти. Попробуй другое действие.");
-      return;
-    }
-    pendingStoryChoice = choice;
-    place(storyWaypoint, point.x, point.y);
-    storyWaypoint.hidden = false;
-    storyUI.setNotice("Герой идёт к месту действия.");
-  } else {
-    story.choose(id);
-  }
-  renderStory(gameNow());
-}
-
-function clearStoryChoice(stopWalk = false) {
-  if (stopWalk && selected.arrival === "story-choice") {
-    selected.arrival = null;
-    selected.path = [];
-  }
-  pendingStoryChoice = undefined;
-  storyWaypoint.hidden = true;
-  storyUI.setNotice("");
-}
-
-function cancelStoryAction() {
-  if (!pendingStoryChoice) return;
-  clearStoryChoice(true);
-  renderStory(gameNow());
-}
-
-function renderStory(now) {
-  const view = story.view();
-  if (view.ending && !storyEnded) {
-    storyEnded = true;
-    clearStoryChoice(true);
-    music.close();
-    syncControls();
-  }
-  storyUI.render(view, !!pendingStoryChoice);
-  updateStoryWorld(now);
-  storyDisplayAt = now + 200;
-}
-
-function updateStoryWorld(now) {
-  storyWorld = story.world();
-  const { intervention, windowOpen: wantsWindowOpen, movedIds } = storyWorld;
-  const interveningWorker = intervention && workers[intervention.actor];
-  if (interveningWorker && intervention.sequence !== storyIntervention) {
-    storyIntervention = intervention.sequence;
-    if (interveningWorker !== selected) walkTo(interveningWorker, storyPoints.get(intervention.target), "story-intervene");
-  }
-  if (windowMotion?.story && now >= windowMotion.start + windowDuration) {
-    windowOpen = windowMotion.open;
-    windowMotion = undefined;
-  }
-  const approachingWindow = intervention?.target === "window" && interveningWorker?.arrival === "story-intervene";
-  if (!windowMotion && !approachingWindow && wantsWindowOpen !== windowOpen) {
-    windowMotion = { start: now, open: wantsWindowOpen, story: true };
-    playEffect("yarik");
-  }
-  for (const worker of people) {
-    if (worker === selected || worker.arrival === "story-intervene" || worker.action?.type === "story-intervene") continue;
-    const desk = movedIds.includes(worker.id) ? storyDiningSeat : workplaces[worker.id];
-    if (desk === worker.storySeatPlan) continue;
-    const atOwnDesk = desk === workplaces[worker.id] && worker.seated && !worker.storySeat && !worker.path.length;
-    if (atOwnDesk || walkTo(worker, desk.exit, "story-seat")) worker.storySeatPlan = desk;
-  }
-}
-
 function canTalkTo(worker) {
-  if (mode !== "day" || storyMode || !canControlHero() || worker === selected ||
+  if (mode !== "day" || !canControlHero() || worker === selected ||
       worker === windowIncident?.andrey || worker.arrivingForWork || dayTripLocked() ||
       (isOnLanding(selected) && selected.action?.type !== "smoke") || selected.action?.type === "window" ||
       (selected.action?.type === "slam" && !selected.action.hit)) return false;
@@ -925,7 +800,7 @@ function finishDay(title = "Рабочий день окончен") {
 
 function offerWindowReaction(andrey, now) {
   const yura = workers.yura;
-  if (mode !== "day" || storyMode || andrey.id !== "andrey" || windowIncident || activities?.locked() ||
+  if (mode !== "day" || andrey.id !== "andrey" || windowIncident || activities?.locked() ||
       (!people.includes(yura) && !arrivals.some(({ worker }) => worker === yura))) return;
   windowIncident = { phase: "offer", andrey, yura, until: now + reactionDuration, nextAttempt: now + 2000 };
 }
@@ -1134,20 +1009,6 @@ function arrive(worker, now) {
         message(music.playing ? "Саша включил музыку" : "Саша выключил музыку");
       }
       break;
-    case "story-choice": {
-      const { id } = pendingStoryChoice;
-      clearStoryChoice();
-      if (story.view().choices.some((choice) => choice.id === id)) story.choose(id);
-      else storyUI.setNotice("Пока герой шёл, условия изменились. Выбери действие ещё раз.");
-      renderStory(now);
-      break;
-    }
-    case "story-seat":
-      worker.action = { type: "sit", start: now, desk: worker.storySeatPlan };
-      break;
-    case "story-intervene":
-      worker.action = { type: "story-intervene", start: now };
-      break;
     case "action":
       startAction(worker, now);
       break;
@@ -1265,10 +1126,6 @@ function advance(worker, now, elapsed) {
   const age = now - action.start;
   if (action.type === "window-flash" && now >= action.doneAt) worker.action = null;
   if (action.type === "speaker-switch" && age >= 360) worker.action = null;
-  if (action.type === "story-intervene" && age >= 650) {
-    worker.action = null;
-    worker.storySeatPlan = undefined;
-  }
   if (action.type === "desk-smoke") {
     if (!action.thrown && age >= deskSmokeTiming.release && age < deskSmokeTiming.end) {
       const { x, y } = worker.position;
@@ -1328,12 +1185,11 @@ function advance(worker, now, elapsed) {
     if (now >= action.doneAt) bubbles.pasha.hidden = true;
   }
   if (action.type === "sit" && age >= sittingDuration) {
-    const desk = action.desk ?? (action.game ? targets.artem : workplaces[worker.id]);
+    const desk = action.game ? targets.artem : workplaces[worker.id];
     Object.assign(worker.position, desk.seat);
     worker.seated = !action.game;
     worker.facing = desk.facing;
     worker.back = desk.back;
-    worker.storySeat = action.desk && desk !== workplaces[worker.id] ? desk : undefined;
     worker.action = action.game ? { type: "gaming", start: now } : null;
     if (worker.seated && deskSmokers.has(worker.id)) {
       worker.deskSmokeAt = Math.max(worker.deskSmokeAt ?? 0, now + deskSmokingDelay());
@@ -1396,7 +1252,7 @@ function poseFor(worker, now) {
     };
   }
   if (action?.type === "sit") {
-    const { seat, facing, back } = action.desk ?? (action.game ? targets.artem : workplaces[worker.id]);
+    const { seat, facing, back } = action.game ? targets.artem : workplaces[worker.id];
     const progress = Math.min(1, age / sittingDuration);
     return { point: mix(worker.position, seat, progress), options: { facing, back, seated: progress > .45 } };
   }
@@ -1424,7 +1280,7 @@ function poseFor(worker, now) {
   }
   let arm = "rest";
   if (action?.type === "window-flash") arm = "hit";
-  if (action?.type === "story-intervene" || action?.type === "speaker-switch") arm = "reach";
+  if (action?.type === "speaker-switch") arm = "reach";
   if (action?.type === "slam") arm = age < 320 ? "up" : age < 620 ? "hit" : "rest";
   if (action?.type === "window" && action.soundStarted && !action.motionDone) arm = "reach";
   if (action?.type === "fan" && now >= action.revealAt) arm = "hit";
@@ -1582,16 +1438,11 @@ function paint(now) {
   const occupants = visitor ? [...visiblePeople, visitor] : visiblePeople;
   const poses = occupants.map((worker) => ({ worker, ...drawPose(worker, now) }))
     .sort((a, b) => a.point.y - b.point.y);
-  if (dayMode && !story) talkHitAreas = poses.filter(({ worker }) => worker.id !== "klara" && canTalkTo(worker));
+  if (dayMode) talkHitAreas = poses.filter(({ worker }) => worker.id !== "klara" && canTalkTo(worker));
   for (const pose of poses) paintWorker(pose.worker, pose, now);
   medicVisit.paint(scene, paintForeground);
   if (music.playing) paintSpeakerLight(scene);
   for (const stick of deskSticks) paintDeskStick(scene, stick, now);
-  if (storyWorld?.fan && storyWorld.fan !== "off") {
-    const direction = storyWorld.fan === "door" ? -1 : 1;
-    const { x, y } = targets.pasha.approach;
-    paintPocketFan(scene, { x: x - 16.5 * actorScale * direction, y: y + 15 * actorScale }, now + fanRevealDuration, direction);
-  }
   const computerGame = workers.artem.action;
   if (computerGame?.type === "gaming") {
     paintComputerGame(scene, targets.artem.monitor, now - computerGame.start);
@@ -1692,10 +1543,7 @@ function tick(timestamp) {
   const frameSeconds = lastFrame ? (now - lastFrame) / 1000 : 0;
   const elapsed = Math.min(frameSeconds, .05);
   lastFrame = now;
-  if (story) {
-    if (!storyEnded && !document.hidden) story.advance(Math.min(frameSeconds, 1));
-    if (now >= storyDisplayAt) renderStory(now);
-  } else if (mode === "day") {
+  if (mode === "day") {
     for (const [need, rate] of needRates) needs[need] = Math.max(0, Math.min(100, needs[need] + elapsed * rate));
     if (conversation?.until <= now) endConversation();
     if (pendingTalk && people.includes(pendingTalk) && canTalkTo(pendingTalk)) talkTo(pendingTalk);
@@ -1705,18 +1553,17 @@ function tick(timestamp) {
     activities.step(now);
     if (pausedAt !== null) return;
   }
-  if (!story) runAuto(now);
+  runAuto(now);
   for (const worker of people) {
     if (worker !== conversation?.partner) advance(worker, now, elapsed);
     if (mode === "ended") return;
   }
   advanceWindowIncident(now, elapsed);
   if (mode === "ended") return;
-  if (mode === "day" && !story) dayUI.updateNeeds(needs);
+  if (mode === "day") dayUI.updateNeeds(needs);
   advanceVisit(now, elapsed);
   if (deskSticks.length) deskSticks = deskSticks.filter(({ start }) => now < start + stickEffectDuration);
   paint(now);
-  if (storyEnded && !windowMotion && people.every(({ path, action }) => !path.length && action?.type !== "sit")) return;
   if (mode !== "manual" || windowOpen || windowMotion || cleaningVisit.visitor || deskSticks.length ||
       people.some(({ path, arrival, action }) => path.length || arrival || action)) {
     scheduleFrame();
@@ -1850,12 +1697,11 @@ setTarget(waterTarget, dayWater);
 setTarget(foodTarget, dayFood);
 setTarget(napTarget, targets.oleg, "Вздремнуть на диване");
 setTarget(speakerButton, speakerTarget, "Включить музыку");
-document.querySelector("#new-game").hidden = dayMode && !storyMode;
+document.querySelector("#new-game").hidden = dayMode;
 document.querySelector("#free-mode").hidden = !dayMode;
 if (dayMode) names.removeAttribute("aria-hidden");
 chooser.hidden = autoButton.hidden = dayMode;
 document.body.classList.toggle("office-day", dayMode);
-document.body.classList.toggle("office-story", !!storyMode);
 for (const button of buttons) {
   drawActor(button.querySelector("canvas").getContext("2d"), actors[button.value], 38, 108, { scale: 3.2 });
   button.addEventListener("click", () => choose(button.value));

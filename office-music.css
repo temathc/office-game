@@ -9,10 +9,6 @@ main:has(.music-player:not([hidden])) {
   grid-template-columns: 220px minmax(0, 1fr) clamp(210px, 19vw, 260px);
   grid-template-areas: "stats office music" "stats hint music";
 }
-.office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
-  grid-template-columns: minmax(280px, 325px) minmax(0, 1fr) clamp(210px, 19vw, 260px);
-  grid-template-areas: "story office music" "story hint music";
-}
 main:has(.music-player:not([hidden])) .stage { grid-area: office; }
 body:not(.office-day) main:has(.music-player:not([hidden])) .stage {
   width: min(100%, max(540px, calc((100svh - 244px) * 1.5)), 1480px);
@@ -83,10 +79,6 @@ main:has(.music-player:not([hidden])) .hud { grid-area: hint; }
     grid-template-columns: 200px minmax(0, 1fr);
     grid-template-areas: "stats office" "stats music" "stats hint";
   }
-  .office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
-    grid-template-columns: 280px minmax(0, 1fr);
-    grid-template-areas: "story office" "story music" "story hint";
-  }
 }
 @media (max-width: 720px) {
   main:has(.music-player:not([hidden])) {
@@ -96,9 +88,5 @@ main:has(.music-player:not([hidden])) .hud { grid-area: hint; }
   .office-day main:has(.day-running):has(.music-player:not([hidden])) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "stats" "office" "music" "hint";
-  }
-  .office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "office" "music" "hint" "story";
   }
 }

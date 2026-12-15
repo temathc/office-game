@@ -1,0 +1,56 @@
+#new-game {
+  align-self:center;
+  text-align:center;
+  font-weight:650;
+  line-height:1.2;
+  background:#352a20;
+}
+#new-game:hover { background:#493523; }
+#day-modes { display:block; font-size:11px; font-weight:500; color:#f3bf75; margin-top:2px; }
+.game-tip { font-size:14px; margin-top:14px; }
+.day-running .day-title { display:flex; align-items:center; justify-content:space-between; }
+#pocket { color:var(--gold); font-size:14px; font-variant-numeric:tabular-nums; }
+#pastimes { display:grid; grid-template-columns:1fr 1fr; gap:6px; border-top:1px solid var(--line); margin:10px 0; padding:10px 0; border-bottom:1px solid var(--line); }
+#pastimes button { font-size:13px; padding:7px 4px; }
+#pastimes .wide, #office-event { grid-column:1/-1; }
+#pastimes .activity { border-color:#476659; background:#1c332f; color:#b8ebd4; }
+#pastimes .activity:hover { background:#294a40; }
+#pastimes .trick { border-color:#785449; color:#ffcbab; background:#38282a; }
+#pastimes .trick:hover { background:#563733; }
+#office-event { font-size:13px; line-height:1.4; margin:4px 0 0; color:#ffe4ae; }
+#office-event:empty { display:none; }
+#office-games { width:min(820px,96vw); max-width:96vw; max-height:94dvh; padding:0; border:1px solid #53606c; border-radius:14px; color:#fff3db; background:#161d25; box-shadow:0 24px 80px #0009; }
+#office-games:has(.invite) { width:min(460px,94vw); }
+#office-games::backdrop { background:#080d16ad; }
+.invite { padding:clamp(14px,4vw,24px); }
+.invite header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.invite h2 { font-size:21px; margin:0; color:#ffe4ae; }
+.invite .lead { font-size:14px; line-height:1.45; color:#d5c9b9; margin:12px 0 16px; }
+.invite .options { display:grid; gap:8px; }
+.invite .portraits { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+.invite .control { text-align:left; }
+.invite .option { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; }
+.invite .option small { display:block; font-size:12px; margin-top:3px; line-height:1.35; color:#c7c4c0; font-weight:400; }
+.invite .option[aria-pressed=true] { border-color:#78c39b; background:#1f3935; color:#cbffdc; }
+.invite .option[aria-pressed=true]::after { content:"✓"; margin-left:auto; }
+.invite canvas { width:38px; height:38px; flex:none; border-radius:5px; background:#303941; image-rendering:pixelated; }
+.invite .day-primary { width:100%; text-align:center; }
+.invite .day-primary:disabled { opacity:.55; }
+.invite .back { margin-top:12px; }
+.name-tag.offended { border-color:#ff8c76; color:#ffb7a3; } .name-tag.offended::after { content:" !"; }
+
+@media (max-height: 540px) {
+  .day-running { display:flex; flex-direction:column; padding:8px 12px; }
+  .day-running .day-title { order:-2; }
+  #pastimes { order:-1; margin:6px 0; padding:6px 0; }
+  .day-needs { gap:3px; margin-top:0; }
+}
+@media (max-width: 720px) {
+  .office-day main:has(.day-running) #day-sidebar { width:100%; }
+  .day-running { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:6px 12px; padding:10px; }
+  .day-running .day-title, .day-running .day-actions, .day-running .day-reserves { grid-column:1/-1; }
+  .day-running .day-needs { grid-column:1; grid-row:2; margin-top:0; gap:4px; }
+  #pastimes { grid-column:2; grid-row:2; display:flex; flex-direction:column; margin:0; padding:0; border:0; }
+  .day-running .day-actions, .day-running .day-reserves { margin-top:0; }
+  .day-running .day-actions .control { flex:auto; }
+}

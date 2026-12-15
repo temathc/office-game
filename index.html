@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151b">
+  <title>Офис · сюжеты</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="office-day.css?v=4">
+  <link rel="stylesheet" href="office-conversation.css?v=3">
+  <link rel="stylesheet" href="office-story.css?v=3">
+  <link rel="stylesheet" href="office-music.css?v=1">
+  <link rel="stylesheet" href="office-activities.css?v=2">
+  <link rel="stylesheet" href="office-poker.css?v=1">
+  <link rel="stylesheet" href="office-race.css?v=1">
+  <script type="module" src="game.js?v=43"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1><span class="window-mark" aria-hidden="true"></span> Офис</h1>
+    <nav aria-label="Управление игрой">
+      <a id="new-game" class="control mode-link" href="?mode=day" aria-label="Новая игра" aria-describedby="day-modes">Новая игра<small id="day-modes">Покер · Гонки · Подлянки</small></a>
+      <a id="free-mode" class="control mode-link" href="?mode=free" hidden>Свободный режим</a>
+      <a id="window-story" class="control mode-link" href="?mode=day&amp;story=window">Война за окно</a>
+      <button id="mute" class="control" type="button" aria-pressed="false">Звук включён</button>
+      <button id="auto" class="control auto-control" type="button" aria-pressed="false">Авто-режим</button>
+      <button id="cleaning" class="control" type="button">Уборка</button>
+      <button id="indoors" class="control" type="button" hidden>Войти в офис</button>
+    </nav>
+  </header>
+  <dialog id="office-games"></dialog>
+  <main>
+    <aside id="day-sidebar" hidden>
+      <div id="day-ui" hidden></div>
+      <section id="conversation-panel" hidden></section>
+      <section id="office-story" hidden></section>
+    </aside>
+    <div id="stage" class="stage">
+      <img id="office-art" src="assets/office-pixel.png?v=5" width="1536" height="1024" alt="" hidden>
+      <img id="booth-art" src="assets/office-booth.png?v=9" width="565" height="414" alt="" hidden>
+      <canvas id="room" width="1536" height="1024" aria-hidden="true"></canvas>
+      <canvas id="scene" width="1536" height="1024" aria-hidden="true"></canvas>
+      <button id="target" class="target" type="button" hidden></button>
+      <button id="desk-target" class="target home-target" type="button" hidden></button>
+      <button id="window-target" class="target window-target" type="button" hidden></button>
+      <button id="tea-target" class="target tea-target" type="button" hidden></button>
+      <button id="water-target" class="target water-target" type="button" hidden></button>
+      <button id="food-target" class="target food-target" type="button" hidden></button>
+      <button id="nap-target" class="target nap-target" type="button" hidden></button>
+      <button id="speaker-target" class="target speaker-target" type="button" hidden></button>
+      <span id="story-waypoint" class="story-waypoint" hidden aria-hidden="true"></span>
+      <div id="names" class="names" aria-hidden="true"></div>
+      <span id="speech" class="speech" hidden></span>
+      <span id="yura-speech" class="speech" hidden></span>
+      <span id="klara-speech" class="speech visitor-speech" hidden></span>
+      <span id="window-speech" class="speech window-speech" hidden></span>
+      <span id="yarik-speech" class="speech window-speech" hidden></span>
+      <span id="pasha-speech" class="speech" hidden></span>
+      <span id="day-quip" class="speech day-quip" hidden></span>
+    </div>
+    <aside id="music-player" class="music-player" aria-label="Музыкальная колонка" hidden>
+      <div class="music-heading">
+        <span class="music-note" aria-hidden="true">♫</span>
+        <div>
+          <h2>ДИНАСТИЯ</h2>
+          <p>VILLIAN, madk1d</p>
+        </div>
+      </div>
+      <div class="music-controls" role="group" aria-label="Воспроизведение">
+        <button id="music-back" class="control music-skip" type="button" aria-label="На 10 секунд назад" title="На 10 секунд назад" disabled>↶ 10</button>
+        <button id="music-play" class="music-play" type="button" aria-label="Воспроизвести">▶</button>
+        <button id="music-forward" class="control music-skip" type="button" aria-label="На 10 секунд вперёд" title="На 10 секунд вперёд" disabled>10 ↷</button>
+      </div>
+      <input id="music-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Позиция в треке" disabled>
+      <div class="music-times"><span id="music-elapsed">0:00</span><span id="music-duration">–:––</span></div>
+    </aside>
+    <section id="chooser" class="chooser" aria-labelledby="chooser-title">
+      <h2 id="chooser-title" class="sr-only">Кем играем?</h2>
+      <div class="heroes">
+        <button class="hero roman" type="button" value="roman" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Роман</strong><small>Ударить по столу</small></span>
+        </button>
+        <button class="hero oleg" type="button" value="oleg" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Олег</strong><small>Лечь на диван</small></span>
+        </button>
+        <button class="hero yarik" type="button" value="yarik" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Ярик</strong><small>Проветрить офис</small></span>
+        </button>
+        <button class="hero andrey" type="button" value="andrey" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Андрей</strong><small>Выйти покурить</small></span>
+        </button>
+        <button class="hero artem" type="button" value="artem" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Артём</strong><small>Поиграть за ПК</small></span>
+        </button>
+        <button class="hero yura" type="button" value="yura" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Юра</strong><small>Сказать про Ауди</small></span>
+        </button>
+        <button class="hero pasha" type="button" value="pasha" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Паша</strong><small>Включить вентилятор</small></span>
+        </button>
+        <button class="hero sasha" type="button" value="sasha" aria-pressed="false" disabled>
+          <canvas width="76" height="76" aria-hidden="true"></canvas>
+          <span><strong>Саша</strong><small>Выйти покурить</small></span>
+        </button>
+      </div>
+    </section>
+    <section id="hud" class="hud" aria-label="Управление героем">
+      <strong id="hero-name"></strong>
+      <span id="hint">Выбери героя, чтобы им управлять</span>
+    </section>
+    <p id="status" class="sr-only" role="status"></p>
+    <noscript>Для игры включи JavaScript в браузере.</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+main:has(.music-player:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 19vw, 260px);
+  grid-template-areas: "office music" "chooser chooser" "hint hint";
+  align-items: start;
+  gap: 8px 14px;
+  padding: 12px clamp(12px, 2.2vw, 36px) 16px;
+}
+.office-day main:has(.day-running):has(.music-player:not([hidden])) {
+  grid-template-columns: 220px minmax(0, 1fr) clamp(210px, 19vw, 260px);
+  grid-template-areas: "stats office music" "stats hint music";
+}
+.office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
+  grid-template-columns: minmax(280px, 325px) minmax(0, 1fr) clamp(210px, 19vw, 260px);
+  grid-template-areas: "story office music" "story hint music";
+}
+main:has(.music-player:not([hidden])) .stage { grid-area: office; }
+body:not(.office-day) main:has(.music-player:not([hidden])) .stage {
+  width: min(100%, max(540px, calc((100svh - 244px) * 1.5)), 1480px);
+}
+main:has(.music-player:not([hidden])) .chooser { grid-area: chooser; }
+main:has(.music-player:not([hidden])) .hud { grid-area: hint; }
+
+.music-player {
+  grid-area: music;
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #4d6258;
+  border-radius: 9px;
+  background: #182321;
+  box-shadow: 0 4px 0 #0b1114;
+}
+.music-heading {
+  display: grid;
+  grid-template-columns: 41px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.music-note {
+  display: grid;
+  place-items: center;
+  height: 41px;
+  border: 1px solid #557467;
+  border-radius: 7px;
+  background: #253933;
+  color: #bce3cb;
+  font-size: 24px;
+}
+.music-heading h2 { margin: 0; font-size: 16px; }
+.music-heading p { margin: 3px 0 0; color: #b2c4b8; font-size: 12px; }
+.music-controls { display: flex; justify-content: center; align-items: center; gap: 9px; }
+.music-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #bce3cb;
+  color: #172823;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+}
+.music-play:hover { background: #ddffed; }
+.music-skip { min-width: 48px; padding: 6px 5px; font-size: 12px; }
+#music-seek { width: 100%; margin: 0; accent-color: #bce3cb; cursor: pointer; }
+.music-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -7px;
+  color: #b2c4b8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1040px) {
+  .office-day main:has(.day-running):has(.music-player:not([hidden])) {
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas: "stats office" "stats music" "stats hint";
+  }
+  .office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: "story office" "story music" "story hint";
+  }
+}
+@media (max-width: 720px) {
+  main:has(.music-player:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "office" "music" "chooser" "hint";
+  }
+  .office-day main:has(.day-running):has(.music-player:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stats" "office" "music" "hint";
+  }
+  .office-story main:has(.story-panel:not([hidden])):has(.music-player:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "office" "music" "hint" "story";
+  }
+}
